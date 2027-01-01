@@ -7,7 +7,7 @@ import { player, availableEngines, ENGINE_LABEL } from "./speech.js";
 import * as gdocs from "./gdocs.js";
 import { Lektor, isNative, share, onBackButton, minimizeApp, openExternal } from "./native.js";
 
-const APP_VERSION = "1.2";
+const APP_VERSION = "1.3";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -454,6 +454,7 @@ function renderSettings() {
   $("#rateBtn").textContent = +S.rate.toFixed(2) + "×";
   $("#fontSize").value = prefs.get("fontSize", 19);
   $("#follow").checked = S.follow;
+  $("#keepAwake").checked = prefs.get("keepAwake", true);
   $("#themeSel").value = prefs.get("theme", "auto");
   $("#uocrUrl").value = prefs.get("uocrUrl", "");
   $("#elevenKey").value = localStorage.getItem("lektor.elevenKey") || "";
@@ -467,7 +468,16 @@ function applyTheme(v) {
 }
 
 /* ================================================================ odtwarzanie */
+// Ekran nie gaśnie, gdy czytamy na głos albo gdy piszesz notatkę.
+let screenAwake = null;
+function updateKeepAwake() {
+  const on = prefs.get("keepAwake", true) && (S.playing || $("#composer").open);
+  if (on === screenAwake) return;
+  screenAwake = on;
+  Lektor?.setKeepScreenOn({ on }).catch(() => { screenAwake = null; });
+}
 function setPlayIcon() {
+  updateKeepAwake();
   $("#playBtn .play-ico").textContent = S.playing ? "⏸" : "▶";
   $("#playBtn").classList.toggle("loading", S.playing && S.buffering);
   $("#playBtn").setAttribute("aria-label", S.playing ? "Pauza" : "Czytaj");
@@ -646,6 +656,7 @@ function openComposer(editNote = null) {
   const cur = $("#group").value;
   $("#groupChips").innerHTML = groups().slice(-8).map((g) => `<button type="button" class="chip ${g === cur ? "on" : ""}">${esc(g)}</button>`).join("");
   $("#composer").showModal();
+  updateKeepAwake();
   if (!editNote) $("#thought").focus();
 }
 function extendQuote(d) {
@@ -873,6 +884,8 @@ function bindUI() {
   $("#themeSel").onchange = (e) => { prefs.set("theme", e.target.value); applyTheme(e.target.value); };
   $("#fontSize").oninput = (e) => { prefs.set("fontSize", +e.target.value); document.documentElement.style.setProperty("--fs", e.target.value + "px"); };
   $("#follow").onchange = (e) => { S.follow = e.target.checked; prefs.set("follow", S.follow); };
+  $("#keepAwake").onchange = (e) => { prefs.set("keepAwake", e.target.checked); updateKeepAwake(); };
+  $("#composer").addEventListener("close", updateKeepAwake);
   $("#uocrUrl").onchange = (e) => prefs.set("uocrUrl", e.target.value.trim());
   $("#elevenKey").onchange = async (e) => { localStorage.setItem("lektor.elevenKey", e.target.value.trim()); if (S.engine === "elevenlabs") await loadVoices(); };
   setInterval(() => { if (S.sleepEndsAt) updatePos(); }, 30000);

@@ -15,6 +15,7 @@ import android.provider.OpenableColumns;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.util.Base64;
+import android.view.WindowManager;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.IntentSenderRequest;
@@ -252,6 +253,18 @@ public class LektorPlugin extends Plugin implements Playback.Listener {
     @PluginMethod
     public void getState(PluginCall call) {
         call.resolve(playback.state());
+    }
+
+    // ------------------------------------------------------------------ ekran
+    /** Blokada wygaszania ekranu (np. podczas czytania). Działa tylko, gdy aplikacja jest na wierzchu. */
+    @PluginMethod
+    public void setKeepScreenOn(PluginCall call) {
+        final boolean on = call.getBoolean("on", false);
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
+        });
     }
 
     // ------------------------------------------------------------------ ustawienia głosów telefonu

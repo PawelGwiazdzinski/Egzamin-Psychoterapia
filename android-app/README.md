@@ -22,6 +22,7 @@ Nowe wersje instalujesz tak samo, na starą. Biblioteka i notatki zostają.
   * opcjonalnie **ElevenLabs** na Twoim kluczu API (płatne powyżej darmowego limitu).
 * **Czytanie w tle:** przy wygaszonym ekranie. Sterujesz nim z ekranu blokady, z powiadomienia i przyciskami słuchawek.
   Czytanie zatrzymuje się, gdy wyjmiesz słuchawki albo zadzwoni telefon.
+* **Ekran nie gaśnie**, gdy Lektor czyta albo gdy piszesz notatkę (można to wyłączyć w ⚙).
 * **Ustawienia czytania:** tempo od 0,5× do 3×, timer snu, motywy (jasny, sepia, ciemny), rozmiar tekstu.
 * **Notatki:** stuknij **＋ Notatka**, a czytanie się zatrzyma. Dodajesz cytat (można go rozszerzyć o sąsiednie zdania), swoją myśl i grupę.
   Notatki możesz edytować, usuwać i udostępniać jako tekst.
